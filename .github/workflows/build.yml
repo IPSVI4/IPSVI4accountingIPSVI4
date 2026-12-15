@@ -1,0 +1,34 @@
+name: Build Desktop App
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Скачиваем ваш HTML
+        uses: actions/checkout@v4
+
+      - name: Устанавливаем Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Создаем обертку программы
+        run: |
+          npm init -y
+          npm install --save-dev electron electron-packager
+          echo "const { app, BrowserWindow } = require('electron'); app.whenReady().then(() => { const win = new BrowserWindow({ width: 900, height: 700, autoHideMenuBar: true }); win.loadFile('index.html'); }); app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });" > main.js
+          node -e "const fs = require('fs'); const pkg = JSON.parse(fs.readFileSync('package.json')); pkg.main = 'main.js'; fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));"
+
+      - name: Собираем EXE файл
+        run: npx electron-packager . MyApp --platform=win32 --arch=x64 --out=dist
+
+      - name: Загружаем готовую программу
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-App
+          path: dist/MyApp-win32-x64
