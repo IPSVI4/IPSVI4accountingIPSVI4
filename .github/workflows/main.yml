@@ -1,0 +1,5 @@
+      - name: Публикация готового EXE в Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0 # Меняйте версию перед новой сборкой (v1.0.1, v1.0.2 и т.д.)
+          files: dist/*.exe
